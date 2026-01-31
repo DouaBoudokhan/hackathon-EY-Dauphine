@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Working Car Crash Demo</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #87CEEB, #98FB98);
+            font-family: Arial, sans-serif;
+        }
+        #canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+        #info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: white;
+            background: rgba(0,0,0,0.8);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            max-width: 300px;
+        }
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            margin: 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: scale(1.05);
+        }
+        #error {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255,0,0,0.9);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+
+    <div id="info">
+        <h3>🚗 Car Crash Simulation</h3>
+        <p>⚡ Speed: <span id="speed">0.0</span> m/s</p>
+        <p>⏱️ Time: <span id="time">0.0</span>s</p>
+        <p>💥 Status: <span id="status">Starting...</span></p>
+    </div>
+
+    <div id="controls">
+        <button onclick="restart()">🔄 Restart Crash</button>
+        <button onclick="changeSpeed(0.5)">🐢 Slow</button>
+        <button onclick="changeSpeed(1)">🚗 Normal</button>
+        <button onclick="changeSpeed(2)">🏎️ Fast</button>
+    </div>
+
+    <div id="error">
+        <h2>⚠️ 3D Not Available</h2>
+        <p>Your browser may not support 3D graphics.</p>
+        <p>Try using Chrome, Firefox, or Edge.</p>
+    </div>
+
+    <script>
+        // Simple 3D-like car crash using Canvas 2D
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        let car1, car2, debris = [];
+        let time = 0, collision = false, speed = 1;
+        let animationId;
+
+        // Set canvas size
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // Simple car class
+        class Car {
+            constructor(x, y, color, name) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.name = name;
+                this.width = 60;
+                this.height = 30;
+                this.velocity = 0;
+                this.angle = 0;
+                this.spin = 0;
+                this.wheels = [];
+
+                // Initialize wheels
+                for (let i = 0; i < 4; i++) {
+                    this.wheels.push({
+                        angle: 0,
+                        x: 0,
+                        y: 0
+                    });
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.angle);
+
+                // Car shadow
+                ctx.fillStyle = 'rgba(0,0,0,0.3)';
+                ctx.fillRect(-this.width/2 + 5, -this.height/2 + 5, this.width, this.height);
+
+                // Car body
+                const gradient = ctx.createLinearGradient(-this.width/2, 0, this.width/2, 0);
+                gradient.addColorStop(0, this.color);
+                gradient.addColorStop(0.5, this.lightenColor(this.color, 20));
+                gradient.addColorStop(1, this.color);
+
+                ctx.fillStyle = gradient;
+                ctx.fillRect(-this.width/2, -this.height/2, this.width, this.height);
+
+                // Windows
+                ctx.fillStyle = 'rgba(100, 150, 200, 0.7)';
+                ctx.fillRect(-this.width/2 + 10, -this.height/2 + 5, 20, this.height - 10);
+                ctx.fillRect(this.width/2 - 30, -this.height/2 + 5, 25, this.height - 10);
+
+                // Wheels
+                ctx.fillStyle = '#222';
+                const wheelPositions = [
+                    [-this.width/2 + 8, -this.height/2 - 5],
+                    [-this.width/2 + 8, this.height/2 + 5],
+                    [this.width/2 - 8, -this.height/2 - 5],
+                    [this.width/2 - 8, this.height/2 + 5]
+                ];
+
+                wheelPositions.forEach((pos, i) => {
+                    ctx.save();
+                    ctx.translate(pos[0], pos[1]);
+                    ctx.rotate(this.wheels[i].angle);
+                    ctx.fillRect(-4, -8, 8, 16);
+                    ctx.restore();
+
+                    this.wheels[i].angle += this.velocity * 0.1;
+                });
+
+                // Headlights/Taillights
+                ctx.fillStyle = this.name === 'Red' ? '#ff0000' : '#ffff00';
+                ctx.fillRect(this.width/2 - 5, -this.height/2 + 3, 5, 8);
+                ctx.fillRect(this.width/2 - 5, this.height/2 - 11, 5, 8);
+
+                ctx.restore();
+            }
+
+            lightenColor(color, percent) {
+                const num = parseInt(color.replace("#", ""), 16);
+                const amt = Math.round(2.55 * percent);
+                const R = (num >> 16) + amt;
+                const G = (num >> 8 & 0x00FF) + amt;
+                const B = (num & 0x0000FF) + amt;
+                return "#" + (0x1000000 + (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 +
+                    (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 +
+                    (B < 255 ? B < 1 ? 0 : B : 255))
+                    .toString(16).slice(1);
+            }
+
+            update(deltaTime) {
+                this.x += this.velocity * deltaTime;
+                this.angle += this.spin * deltaTime;
+                this.spin *= 0.95;
+            }
+        }
+
+        // Debris class
+        class Debris {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 200;
+                this.vy = -Math.random() * 100 - 50;
+                this.size = Math.random() * 8 + 2;
+                this.color = `hsl(${Math.random() * 60 + 20}, 50%, 30%)`;
+                this.life = 1;
+                this.rotation = 0;
+                this.rotationSpeed = (Math.random() - 0.5) * 10;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.globalAlpha = this.life;
+                ctx.fillStyle = this.color;
+                ctx.fillRect(-this.size/2, -this.size/2, this.size, this.size);
+                ctx.restore();
+            }
+
+            update(deltaTime) {
+                this.x += this.vx * deltaTime;
+                this.y += this.vy * deltaTime;
+                this.vy += 200 * deltaTime; // gravity
+                this.rotation += this.rotationSpeed * deltaTime;
+                this.life -= deltaTime * 0.3;
+
+                if (this.y > canvas.height - 50) {
+                    this.y = canvas.height - 50;
+                    this.vy *= -0.3;
+                    this.vx *= 0.7;
+                }
+            }
+        }
+
+        // Initialize cars
+        function initCars() {
+            car1 = new Car(100, canvas.height/2, '#ff3333', 'Red');
+            car2 = new Car(canvas.width - 100, canvas.height/2, '#3333ff', 'Blue');
+            car1.velocity = 100 * speed;
+            car2.velocity = -100 * speed;
+            car1.angle = 0;
+            car2.angle = Math.PI;
+        }
+
+        // Draw road
+        function drawRoad() {
+            // Sky gradient
+            const skyGradient = ctx.createLinearGradient(0, 0, 0, canvas.height/2);
+            skyGradient.addColorStop(0, '#87CEEB');
+            skyGradient.addColorStop(1, '#98FB98');
+            ctx.fillStyle = skyGradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height/2);
+
+            // Ground
+            ctx.fillStyle = '#3a5f3a';
+            ctx.fillRect(0, canvas.height/2, canvas.width, canvas.height/2);
+
+            // Road
+            ctx.fillStyle = '#333';
+            ctx.fillRect(0, canvas.height/2 - 40, canvas.width, 80);
+
+            // Road lines
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([20, 10]);
+            ctx.beginPath();
+            ctx.moveTo(0, canvas.height/2);
+            ctx.lineTo(canvas.width, canvas.height/2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        // Check collision
+        function checkCollision() {
+            const dx = car1.x - car2.x;
+            const dy = car1.y - car2.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            return distance < (car1.width + car2.width) / 2;
+        }
+
+        // Create collision effect
+        function createCollisionEffect() {
+            const collisionX = (car1.x + car2.x) / 2;
+            const collisionY = (car1.y + car2.y) / 2;
+
+            for (let i = 0; i < 20; i++) {
+                debris.push(new Debris(collisionX, collisionY));
+            }
+
+            // Bounce cars apart
+            car1.velocity = -50;
+            car2.velocity = 50;
+            car1.spin = 2;
+            car2.spin = -2;
+        }
+
+        // Animation loop
+        function animate() {
+            const deltaTime = 0.016;
+            time += deltaTime;
+
+            // Clear and draw background
+            drawRoad();
+
+            // Update and draw cars
+            car1.update(deltaTime);
+            car2.update(deltaTime);
+
+            // Check collision
+            if (!collision && checkCollision()) {
+                collision = true;
+                createCollisionEffect();
+                document.getElementById('status').textContent = '💥 COLLISION!';
+            }
+
+            // Update post-collision
+            if (collision) {
+                car1.velocity *= 0.98;
+                car2.velocity *= 0.98;
+            }
+
+            car1.draw();
+            car2.draw();
+
+            // Update and draw debris
+            debris = debris.filter(d => {
+                d.update(deltaTime);
+                d.draw();
+                return d.life > 0;
+            });
+
+            // Update UI
+            document.getElementById('speed').textContent = Math.abs(car1.velocity).toFixed(1);
+            document.getElementById('time').textContent = time.toFixed(1);
+            if (!collision) {
+                document.getElementById('status').textContent = '🚗 Approaching...';
+            }
+
+            // Check if cars went off screen
+            if (car1.x < -100 || car1.x > canvas.width + 100 ||
+                car2.x < -100 || car2.x > canvas.width + 100) {
+                restart();
+            }
+
+            animationId = requestAnimationFrame(animate);
+        }
+
+        // Control functions
+        function restart() {
+            cancelAnimationFrame(animationId);
+            debris = [];
+            time = 0;
+            collision = false;
+            initCars();
+            animate();
+        }
+
+        function changeSpeed(newSpeed) {
+            speed = newSpeed;
+            if (!collision) {
+                car1.velocity = 100 * speed;
+                car2.velocity = -100 * speed;
+            }
+        }
+
+        // Check if 3D context is available
+        function checkWebGL() {
+            try {
+                const testCanvas = document.createElement('canvas');
+                return !!(window.WebGLRenderingContext &&
+                    (testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl')));
+            } catch(e) {
+                return false;
+            }
+        }
+
+        // Start the simulation
+        window.addEventListener('load', () => {
+            if (!checkWebGL()) {
+                document.getElementById('error').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('error').style.display = 'none';
+                }, 5000);
+            }
+
+            initCars();
+            animate();
+        });
+    </script>
+</body>
+</html>

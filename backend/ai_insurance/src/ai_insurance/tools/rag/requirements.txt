@@ -1,0 +1,10 @@
+scrapy
+httpx
+python-dotenv
+pypdf
+pyaudio 
+websockets
+# RAG pipeline
+numpy
+faiss-cpu
+

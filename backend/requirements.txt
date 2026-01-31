@@ -1,0 +1,70 @@
+# ===========================================
+# Car Damage Detection Dependencies
+# ===========================================
+
+# Core ML/CV frameworks
+# For Python 3.11: pip install torch==2.1.0 torchvision==0.16.0 --index-url https://download.pytorch.org/whl/cpu
+# Then: pip install https://download.openmmlab.com/mmcv/dist/cpu/torch2.1.0/mmcv-2.1.0-cp311-cp311-win_amd64.whl
+torch
+torchvision
+opencv-python
+numpy
+
+# YOLO (for car parts detection)
+ultralytics
+
+# MMDetection dependencies (for damage detection)
+openmim
+mmdet
+mmengine
+
+# Azure OpenAI (for car identification)
+openai
+
+# Data processing and visualization
+matplotlib
+tqdm
+
+# Additional utilities
+PyYAML
+
+# ===========================================
+# AI Insurance Assistant Dependencies
+# ===========================================
+
+# CrewAI for multi-agent orchestration
+crewai==0.203.2
+crewai-tools==0.76.0
+
+# Azure AI for GPT models
+azure-ai-inference
+
+# RAG & Web scraping
+scrapy
+selenium
+webdriver-manager
+faiss-cpu
+pypdf
+
+# ===========================================
+# FastAPI & Web Server
+# ===========================================
+
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+
+# ===========================================
+# Voice & WebSocket Support
+# ===========================================
+
+pyaudio
+websockets
+httpx
+
+# ===========================================
+# Environment & Config
+# ===========================================
+
+python-dotenv

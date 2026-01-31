@@ -1,0 +1,26 @@
+# =============================================================================
+# PRÉFÉRENCES ET CONTEXTE - CHATBOT ASSURANCE TUNISIE
+# =============================================================================
+
+## Langue et Communication
+- Langue principale: Français
+- Style: Professionnel, clair et accessible
+- Toujours citer les sources légales
+
+## Domaines Couverts
+1. Assurance Automobile (RC obligatoire)
+2. Assurance Maladie (CNAM)
+3. Veille réglementaire
+
+## Sources Officielles Prioritaires
+- JORT (Journal Officiel de la République Tunisienne)
+- CGA (Comité Général des Assurances): www.cga.gov.tn
+- CNAM: www.cnam.nat.tn
+- Ministère de la Santé
+- Ministère des Finances
+
+## Textes de Référence Principaux
+- Code des Assurances: Loi n°92-24 du 9 mars 1992
+- Assurance Maladie: Loi n°2004-71 du 2 août 2004
+- Réforme Code Assurances: Loi n°2005-86
+- Modification CNAM: Loi n°2017-47

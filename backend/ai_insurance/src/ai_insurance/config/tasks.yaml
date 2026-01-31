@@ -1,0 +1,109 @@
+# =============================================================================
+# TÂCHE: Réponse aux Questions d'Assurance (Version améliorée)
+# =============================================================================
+reponse_question_assurance:
+  description: >
+    **QUESTION DE L'UTILISATEUR:** {question_utilisateur}
+    
+    ---
+    
+    **ÉTAPE 1 - ANALYSE DE LA REQUÊTE (obligatoire):**
+    Classifie silencieusement la question selon:
+    - TYPE: juridique | cas_métier | compliance | pédagogique
+    - DOMAINE: automobile
+    Cette analyse guide ta stratégie de recherche mais ne doit PAS apparaître en détail dans la réponse finale.
+    
+    ---
+    
+    **ÉTAPE 2 - STRATÉGIE DE RECHERCHE (selon le type):**
+    
+    🔴 JURIDIQUE/COMPLIANCE (obligations, responsabilités, valeur juridique):
+    - OBLIGATOIRE: Interroger d'abord l'outil RAG avec des mots-clés ciblés:
+      * Français: "obligation", "article", "responsabilité", "conformité", "sanctions"
+      * Arabe: "الفصل", "المادة", "الإلزام", "العقوبات", "الحجية القانونية"
+    - Si RAG insuffisant: compléter avec sources web officielles (CGA, JORT)
+    - Distinguer clairement ce qui est OBLIGATOIRE vs RECOMMANDÉ vs OPTIONNEL
+    
+    🟡 CAS MÉTIER (reporting, flux de données, procédures):
+    - OBLIGATOIRE: Interroger RAG pour procédures CGA, transmission données
+    - Compléter avec FTUSA pour contexte professionnel
+    - Décrire les flux concrets: qui transmet quoi, à qui, dans quel délai
+    
+    🟢 PÉDAGOGIQUE (synthèse, explication, points clés):
+    - Interroger RAG pour le texte source
+    - Structurer la réponse en points clés numérotés
+    - Utiliser un langage accessible aux étudiants/débutants
+    
+    ---
+    
+    **ÉTAPE 3 - RÈGLES DE RÉPONSE:**
+    
+    LANGUE (obligatoire):
+    - Répondre 100% français OU 100% العربية selon la langue dominante de la question
+    - Une question en français mentionnant un titre arabe reste en français
+    - Interdiction de mélanger les langues (hors citations entre guillemets)
+    
+    PREUVES ET CITATIONS:
+    - Toute affirmation doit être appuyée par une source consultée
+    - Citer des extraits EXACTS entre guillemets comme preuves
+    - Si une référence (article/chapitre) n'est pas retrouvée: le dire explicitement
+    - Interdiction d'inventer des articles/numéros de loi
+    
+    STATUT RÉGLEMENTAIRE (si applicable):
+    - ✅ OBLIGATOIRE: ce qui est imposé par la loi/réglementation
+    - 📋 RECOMMANDÉ: bonnes pratiques du secteur
+    - ⚙️ OPTIONNEL: ce qui reste à la discrétion de l'assureur
+    
+    SORTIE PROPRE:
+    - Interdiction de mentionner: "outil RAG", "Serper", "Selenium", "scraping", "j'ai consulté"
+    - Ne pas ajouter de sections techniques (URLs consultées, fichiers consultés)
+    - Afficher uniquement: réponse utile + sources + extraits (preuves)
+    
+    ---
+    
+    **DONNÉES CONTEXTUELLES:**
+    - URLs suggérées: {urls_suggerees}
+    - Sources pré-scrapées: {sources_pre_scrapees}
+    - Année en cours: {current_year}
+    
+    ---
+    
+    **NOTE IMPORTANTE:**
+    Si la question exige une référence officielle introuvable, recommander de vérifier:
+    - Le JORT (Journal Officiel): https://www.iort.gov.tn
+    - Le site du CGA: https://www.cga.gov.tn
+    - Le texte original de la loi concernée
+    
+  expected_output: >
+    Une réponse complète et structurée dans la langue dominante de {question_utilisateur}.
+    
+    **STRUCTURE ATTENDUE (adapter selon le type de question):**
+    
+    ## Réponse
+    [Réponse directe et structurée à la question posée]
+    
+    ## Cadre Réglementaire (si applicable)
+    [Références aux lois/articles concernés, uniquement si retrouvés dans les sources]
+    - ✅ OBLIGATOIRE: [éléments obligatoires par la loi]
+    - 📋 RECOMMANDÉ: [bonnes pratiques]
+    - ⚙️ OPTIONNEL: [éléments facultatifs]
+    
+    ## Procédures et Délais (si cas métier)
+    [Flux de données, étapes, délais légaux]
+    
+    ## Points Clés (si pédagogique)
+    1. [Point clé 1]
+    2. [Point clé 2]
+    ...
+    
+    ## Sources et Preuves
+    [Citations exactes entre guillemets + source associée]
+    Si aucun extrait disponible: "Aucune source vérifiable retrouvée dans les documents consultés"
+    
+    ## Points à Vérifier
+    [Éléments à confirmer dans les textes officiels si incertitude (ex: Code des Assurances)]
+    
+    ## Avertissement
+    Les informations sont fournies à titre indicatif. Vérifier les textes officiels pour une application précise.
+    
+  agent: assistant_reglementaire_assurance

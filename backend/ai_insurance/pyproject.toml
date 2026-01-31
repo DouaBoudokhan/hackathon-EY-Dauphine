@@ -1,0 +1,33 @@
+[project]
+name = "ai_insurance"
+version = "0.1.0"
+description = "Chatbot IA Assurance Tunisie - Conseil juridique sur le cadre légal des assurances (auto et CNAM)"
+authors = [{ name = "Your Name", email = "you@example.com" }]
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "crewai-tools>=0.76.0",
+    "crewai[azure-ai-inference,tools]>=0.121.0,<1.0.0",
+    "pyaudio>=0.2.14",
+    "websockets>=15.0.1",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "httpx>=0.27.0",
+    "python-dotenv>=1.0.0",
+]
+
+[project.scripts]
+ai_insurance = "ai_insurance.main:run"
+run_crew = "ai_insurance.main:run"
+veille = "ai_insurance.main:veille"
+train = "ai_insurance.main:train"
+replay = "ai_insurance.main:replay"
+test = "ai_insurance.main:test"
+voice = "ai_insurance.main:run_voice_entry"
+api = "ai_insurance.api:run_api"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.crewai]
+type = "crew"
